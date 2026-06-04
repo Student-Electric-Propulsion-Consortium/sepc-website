@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organizations — SEPC</title>
+  <meta name="description" content="University student teams developing electric propulsion technology.">
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .org-card {
+      background: var(--bg-card);
+      padding: 28px 32px;
+      cursor: pointer;
+      transition: background 0.2s;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+    }
+    .org-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--electric);
+      transform: scaleY(0);
+      transition: transform 0.2s;
+      transform-origin: top;
+    }
+    .org-card:hover { background: var(--bg-raised); }
+    .org-card:hover::before { transform: scaleY(1); }
+
+    .org-card-university {
+      font-size: 12px;
+      color: var(--electric);
+      font-family: var(--font-display);
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .org-card-name {
+      font-size: 22px;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      margin-bottom: 12px;
+    }
+    .org-card-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .org-card-projects {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .org-card-meta-side {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .org-card-founded {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+    .org-card-proj-count {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--electric);
+      margin-top: 8px;
+    }
+    .org-card-proj-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="site-nav">
+    <a href="../index.html" class="nav-logo">
+      <div class="nav-logo-mark">EP</div>
+      SEPC
+    </a>
+    <ul class="nav-links">
+      <li><a href="../projects/index.html">Projects</a></li>
+      <li><a href="index.html" class="active">Organizations</a></li>
+      <li><a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-label">Database</div>
+    <h1>Organizations</h1>
+    <p class="page-header-sub">
+      University teams advancing student electric propulsion research.
+    </p>
+  </div>
+
+  <!-- Org list -->
+  <div id="org-list"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Student Electric Propulsion Consortium</span>
+    <div class="footer-links">
+      <a href="../projects/index.html">Projects</a>
+      <a href="index.html">Organizations</a>
+      <a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const list = document.getElementById('org-list');
+    list.innerHTML = SEPC_DATA.organizations.map(org => {
+      const projects = SEPC.getProjectsByOrg(org.id);
+      return `
+        <div class="org-card fade-up" onclick="window.location='${org.id}.html'">
+          <div>
+            <div class="org-card-university">${org.university}</div>
+            <div class="org-card-name">${org.name}</div>
+            <div class="org-card-desc">${org.description}</div>
+            <div class="org-card-projects">
+              ${projects.map(p => `
+                <span class="card-type-badge badge-${p.type}">${p.name}</span>
+              `).join('')}
+            </div>
+          </div>
+          <div class="org-card-meta-side">
+            <div class="org-card-founded">Est. ${org.foundedYear}</div>
+            <div class="org-card-proj-count">${projects.length}</div>
+            <div class="org-card-proj-label">project${projects.length !== 1 ? 's' : ''}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>

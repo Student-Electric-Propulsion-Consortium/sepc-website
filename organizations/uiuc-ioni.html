@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Organization — SEPC</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    /* Inline social icon SVGs via CSS background */
+    .social-icon-website::before  { content: '🌐'; margin-right:6px; }
+    .social-icon-linkedin::before { content: 'in'; font-family:var(--font-display); font-size:11px; font-weight:700; margin-right:6px; color:var(--electric); }
+    .social-icon-twitter::before  { content: '𝕏'; margin-right:6px; }
+    .social-icon-github::before   { content: '⌥'; margin-right:6px; }
+    .social-icon-email::before    { content: '✉'; margin-right:6px; }
+    .social-icon-instagram::before{ content: '◈'; margin-right:6px; }
+
+    .founding-badge {
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4px 10px;
+      display: inline-block;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="site-nav">
+    <a href="../index.html" class="nav-logo">
+      <div class="nav-logo-mark">EP</div>
+      SEPC
+    </a>
+    <ul class="nav-links">
+      <li><a href="../projects/index.html">Projects</a></li>
+      <li><a href="index.html" class="active">Organizations</a></li>
+      <li><a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <div id="page-content"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Student Electric Propulsion Consortium</span>
+    <div class="footer-links">
+      <a href="../projects/index.html">Projects</a>
+      <a href="index.html">Organizations</a>
+      <a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const slug = location.pathname.split('/').pop().replace('.html', '');
+    const org = SEPC.getOrg(slug);
+
+    if (!org) {
+      document.getElementById('page-content').innerHTML = `
+        <div class="empty-state">
+          <h3>Organization not found</h3>
+          <p>The organization <code>${slug}</code> doesn't exist in the database.</p>
+          <a href="index.html" class="btn btn-ghost" style="margin-top:24px;display:inline-block;">← Back to Organizations</a>
+        </div>
+      `;
+    } else {
+      const projects = SEPC.getProjectsByOrg(org.id);
+
+      document.title = `${org.name} — SEPC`;
+
+      // Logo panel
+      const logoHtml = org.logo
+        ? `<img src="${org.logo}" alt="${org.name} logo" style="width:100%;border-radius:var(--radius);border:1px solid var(--border);margin-bottom:14px;">`
+        : `<div class="logo-placeholder">LOGO PENDING</div>`;
+
+      // Social / contact links
+      const allLinks = [
+        ...( org.website ? [{ type:'website', label: org.universityDomain || org.website, href: org.website }] : [] ),
+        ...( org.contact ? [{ type:'email',   label: org.contact,                         href: `mailto:${org.contact}` }] : [] ),
+        ...( org.socials || [] )
+      ];
+      const linksHtml = allLinks.length
+        ? allLinks.map(l => `
+            <a class="social-link" href="${l.href}" target="_blank">
+              <span class="social-icon-${l.type}"></span>
+              ${l.label}
+            </a>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:13px;">No contact info listed yet.</p>';
+
+      // Projects ribbon
+      const ribbonHtml = projects.length
+        ? projects.map(p => `
+            <a class="ribbon-card" href="../projects/${p.id}.html">
+              <div class="card-type-badge badge-${p.type}" style="margin-bottom:8px;">${p.type}</div>
+              <div class="ribbon-card-name">${p.name}</div>
+              <div class="ribbon-card-meta">${SEPC.formatYears(p)}</div>
+            </a>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:13px;">No projects listed yet.</p>';
+
+      // Sponsors
+      const sponsorsHtml = org.sponsors && org.sponsors.length
+        ? `<div class="sponsors-list">
+            ${org.sponsors.map(s => `<div class="sponsor-item">${s}</div>`).join('')}
+           </div>`
+        : '<p class="no-sponsors">No sponsors listed.</p>';
+
+      document.getElementById('page-content').innerHTML = `
+        <div class="detail-layout">
+          <main class="detail-main">
+
+            <div class="detail-breadcrumb fade-up">
+              <a href="index.html">Organizations</a>
+              <span>/</span>
+              <span style="color:var(--text-secondary)">${org.shortName || org.name}</span>
+            </div>
+
+            <h1 class="detail-title fade-up">${org.name}</h1>
+
+            <div class="detail-meta-row fade-up fade-up-1">
+              <a class="detail-org-link" href="${org.universityUrl}" target="_blank">${org.university}</a>
+              <span style="font-size:13px;color:var(--text-muted);">
+                <a href="https://${org.universityDomain}" target="_blank" style="color:var(--text-muted);">${org.universityDomain}</a>
+              </span>
+              <div class="founding-badge">Est. ${org.foundedYear}</div>
+            </div>
+
+            <!-- Description -->
+            <div class="section-label fade-up fade-up-2">About</div>
+            <div class="detail-description fade-up fade-up-2">
+              ${org.description.split('\n').map(l => l.trim() ? `<p>${l}</p>` : '').join('')}
+            </div>
+
+            <!-- Projects Ribbon -->
+            <div class="section-label fade-up fade-up-3">Projects</div>
+            <div class="projects-ribbon fade-up fade-up-3">
+              ${ribbonHtml}
+            </div>
+
+            <!-- Sponsors -->
+            <div class="sponsors-section fade-up fade-up-4">
+              <div class="section-label">Sponsors</div>
+              ${sponsorsHtml}
+            </div>
+
+          </main>
+
+          <aside class="detail-sidebar">
+
+            <!-- Logo -->
+            <div class="sidebar-panel">
+              <div class="sidebar-panel-title">Identity</div>
+              ${logoHtml}
+              <div style="font-family:var(--font-display);font-size:13px;color:var(--text-secondary);">${org.shortName || org.name}</div>
+            </div>
+
+            <!-- Links & Contact -->
+            <div class="sidebar-panel">
+              <div class="sidebar-panel-title">Links & Contact</div>
+              ${linksHtml}
+            </div>
+
+          </aside>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

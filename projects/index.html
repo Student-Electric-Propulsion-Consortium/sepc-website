@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects — SEPC</title>
+  <meta name="description" content="Browse electric propulsion projects developed by student teams worldwide.">
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="site-nav">
+    <a href="../index.html" class="nav-logo">
+      <div class="nav-logo-mark">EP</div>
+      SEPC
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Projects</a></li>
+      <li><a href="../organizations/index.html">Organizations</a></li>
+      <li><a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-label">Database</div>
+    <h1>Projects</h1>
+    <p class="page-header-sub">
+      Student-developed electric propulsion devices — filter by thruster type to explore.
+    </p>
+  </div>
+
+  <!-- Tag Filter Bar -->
+  <div class="tag-filter-bar" id="tag-filter-bar">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Cards Grid -->
+  <div class="cards-grid" id="cards-grid">
+    <!-- Populated by JS -->
+  </div>
+
+  <!-- Empty state (hidden by default) -->
+  <div class="empty-state hidden" id="empty-state">
+    <h3>No projects found</h3>
+    <p>No projects match the selected thruster type yet. Check back as more teams are added.</p>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Student Electric Propulsion Consortium</span>
+    <div class="footer-links">
+      <a href="index.html">Projects</a>
+      <a href="../organizations/index.html">Organizations</a>
+      <a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    let activeType = 'all';
+
+    // Build tag filter
+    const tagBar = document.getElementById('tag-filter-bar');
+    SEPC_DATA.thrusterTypes.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'tag-btn' + (t.id === 'all' ? ' active' : '');
+      btn.textContent = t.label;
+      btn.dataset.type = t.id;
+      btn.addEventListener('click', () => setFilter(t.id));
+      tagBar.appendChild(btn);
+    });
+
+    function setFilter(type) {
+      activeType = type;
+      document.querySelectorAll('.tag-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.type === type);
+      });
+      renderCards();
+    }
+
+    function renderCards() {
+      const projects = SEPC.getProjectsByType(activeType);
+      const grid = document.getElementById('cards-grid');
+      const empty = document.getElementById('empty-state');
+
+      if (projects.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = projects.map(p => {
+        const org = SEPC.getOrgForProject(p);
+        return `
+          <div class="card fade-up" onclick="window.location='${p.id}.html'">
+            <div class="card-type-badge badge-${p.type}">${p.type}</div>
+            <div class="card-title">${p.name}</div>
+            <div class="card-meta">
+              <span class="card-org">${org ? org.shortName : 'Unknown Team'}</span>
+              <span class="card-years">${SEPC.formatYears(p)}</span>
+            </div>
+            <div class="card-desc">${p.description}</div>
+            ${p.subtypes && p.subtypes.length ? `
+              <div class="card-subtypes">
+                ${p.subtypes.map(s => `<span class="subtype-pill">${s}</span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>

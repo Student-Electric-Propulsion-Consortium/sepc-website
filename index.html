@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEPC — Student Electric Propulsion Consortium</title>
+  <meta name="description" content="A growing consortium of university student teams developing electric propulsion technologies for spacecraft.">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="site-nav">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-mark">EP</div>
+      SEPC
+    </a>
+    <ul class="nav-links">
+      <li><a href="projects/index.html">Projects</a></li>
+      <li><a href="organizations/index.html">Organizations</a></li>
+      <li><a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <main>
+    <section class="hero">
+      <div class="hero-glow"></div>
+
+      <div class="hero-label fade-up">Student Electric Propulsion Consortium</div>
+
+      <h1 class="hero-title fade-up fade-up-1">
+        The database for<br>
+        <span class="accent">student EP teams</span><br>
+        worldwide.
+      </h1>
+
+      <p class="hero-sub fade-up fade-up-2">
+        SEPC connects university teams developing Hall thrusters, gridded ion engines,
+        pulsed plasma thrusters, and more — documenting the next generation of
+        electric propulsion research.
+      </p>
+
+      <div class="hero-actions fade-up fade-up-3">
+        <a href="projects/index.html" class="btn btn-primary">Browse Projects</a>
+        <a href="organizations/index.html" class="btn btn-ghost">View Organizations</a>
+      </div>
+
+      <div class="home-stats fade-up fade-up-4" id="home-stats">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Student Electric Propulsion Consortium</span>
+    <div class="footer-links">
+      <a href="projects/index.html">Projects</a>
+      <a href="organizations/index.html">Organizations</a>
+      <a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/company/student-electric-propulsion-consortium/" target="_blank">LinkedIn</a>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Populate stats bar
+    const stats = [
+      { num: SEPC_DATA.projects.length,       label: "Projects" },
+      { num: SEPC_DATA.organizations.length,  label: "Organizations" },
+      { num: new Set(SEPC_DATA.projects.map(p => p.type)).size, label: "Thruster Types" },
+    ];
+
+    document.getElementById('home-stats').innerHTML = stats.map(s => `
+      <div class="home-stat">
+        <div class="home-stat-num">${s.num}</div>
+        <div class="home-stat-label">${s.label}</div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

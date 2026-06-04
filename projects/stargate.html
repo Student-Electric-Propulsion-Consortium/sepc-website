@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project — SEPC</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    /* Lightbox */
+    .lightbox-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-overlay.open {
+      display: flex;
+    }
+    .lightbox-overlay img {
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 8px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.8);
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 24px; right: 32px;
+      font-size: 28px;
+      color: #fff;
+      cursor: pointer;
+      font-family: var(--font-display);
+      line-height: 1;
+      opacity: 0.7;
+    }
+    .lightbox-close:hover { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav class="site-nav">
+    <a href="../index.html" class="nav-logo">
+      <div class="nav-logo-mark">EP</div>
+      SEPC
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Projects</a></li>
+      <li><a href="../organizations/index.html">Organizations</a></li>
+      <li><a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a></li>
+    </ul>
+  </nav>
+
+  <!-- Detail layout — populated by JS -->
+  <div id="page-content"></div>
+
+  <!-- Lightbox -->
+  <div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-close" onclick="closeLightbox()">×</div>
+    <img src="" alt="" id="lightbox-img">
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <span>© <span id="year"></span> Student Electric Propulsion Consortium</span>
+    <div class="footer-links">
+      <a href="index.html">Projects</a>
+      <a href="../organizations/index.html">Organizations</a>
+      <a href="https://github.com/Student-Electric-Propulsion-Consortium" target="_blank">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Derive project id from filename
+    const slug = location.pathname.split('/').pop().replace('.html', '');
+    const project = SEPC.getProject(slug);
+
+    if (!project) {
+      document.getElementById('page-content').innerHTML = `
+        <div class="empty-state">
+          <h3>Project not found</h3>
+          <p>The project <code>${slug}</code> doesn't exist in the database.</p>
+          <a href="index.html" class="btn btn-ghost" style="margin-top:24px;display:inline-block;">← Back to Projects</a>
+        </div>
+      `;
+    } else {
+      const org = SEPC.getOrgForProject(project);
+
+      // Build gallery HTML
+      let galleryHtml = '';
+      if (project.gallery && project.gallery.length > 0) {
+        galleryHtml = `
+          <section class="gallery-section">
+            <div class="section-label">Gallery</div>
+            <div class="gallery-grid">
+              ${project.gallery.map(img => `
+                <img class="gallery-img" src="${img.src}" alt="${img.caption || ''}"
+                     onclick="openLightbox('${img.src}', '${img.caption || ''}')">
+              `).join('')}
+            </div>
+          </section>
+        `;
+      } else {
+        galleryHtml = `
+          <section class="gallery-section">
+            <div class="section-label">Gallery</div>
+            <p class="gallery-empty">No images submitted yet. Teams can submit photos via the SEPC GitHub repository.</p>
+          </section>
+        `;
+      }
+
+      // Build stats panel
+      const statsHtml = project.stats && project.stats.length
+        ? project.stats.map(s => `
+            <div class="stat-row">
+              <span class="stat-value">${s.value}</span>
+              <span class="stat-label">${s.label}</span>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:13px;">No statistics available yet.</p>';
+
+      // Papers panel
+      const papersHtml = project.papers && project.papers.length
+        ? project.papers.map(p => `
+            <div class="link-item">
+              ${p.url
+                ? `<a href="${p.url}" target="_blank">${p.title}</a>`
+                : `<span style="color:var(--text-secondary);font-size:13px;">${p.title}</span>`
+              }
+              <div class="link-item-meta">${p.venue} · ${p.year}</div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:13px;">No papers listed yet.</p>';
+
+      // News panel
+      const newsHtml = project.news && project.news.length
+        ? project.news.map(n => `
+            <div class="link-item">
+              <a href="${n.url}" target="_blank">${n.title}</a>
+              <div class="link-item-meta">${n.source} · ${n.year}</div>
+            </div>
+          `).join('')
+        : '<p style="color:var(--text-muted);font-size:13px;">No news articles linked yet.</p>';
+
+      document.title = `${project.name} — SEPC`;
+
+      document.getElementById('page-content').innerHTML = `
+        <div class="detail-layout">
+          <main class="detail-main">
+
+            <div class="detail-breadcrumb fade-up">
+              <a href="index.html">Projects</a>
+              <span>/</span>
+              <span style="color:var(--text-secondary)">${project.name}</span>
+            </div>
+
+            <div class="card-type-badge badge-${project.type} fade-up">${project.type}
+              ${project.subtypes && project.subtypes.length
+                ? ' · ' + project.subtypes.join(', ')
+                : ''}
+            </div>
+
+            <h1 class="detail-title fade-up fade-up-1">${project.name}</h1>
+
+            <div class="detail-meta-row fade-up fade-up-2">
+              ${org
+                ? `<a class="detail-org-link" href="../organizations/${org.id}.html">${org.name}</a>`
+                : '<span class="detail-org-link">Unknown Organization</span>'
+              }
+              <span class="detail-years">${SEPC.formatYears(project)}</span>
+            </div>
+
+            <div class="section-label fade-up fade-up-3">Description</div>
+            <div class="detail-description fade-up fade-up-3">
+              ${project.description.split('\n').map(l => l.trim() ? `<p>${l}</p>` : '').join('')}
+            </div>
+
+            ${galleryHtml}
+
+          </main>
+
+          <aside class="detail-sidebar">
+
+            <!-- Stats -->
+            <div class="sidebar-panel">
+              <div class="sidebar-panel-title">Statistics</div>
+              ${statsHtml}
+            </div>
+
+            <!-- Papers -->
+            <div class="sidebar-panel">
+              <div class="sidebar-panel-title">Papers</div>
+              ${papersHtml}
+            </div>
+
+            <!-- News -->
+            <div class="sidebar-panel">
+              <div class="sidebar-panel-title">News</div>
+              ${newsHtml}
+            </div>
+
+          </aside>
+        </div>
+      `;
+    }
+
+    function openLightbox(src, alt) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-img').alt = alt;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  </script>
+</body>
+</html>
